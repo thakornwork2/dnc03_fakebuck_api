@@ -7,7 +7,7 @@ import {
 export class EmailAlreadyExistsError extends DomainError {
   readonly code = DomainErrorCode.EMAIL_ALREADY_EXISTS;
 
-  constructor() {
-    super('Email is already registered');
+  constructor(options?: ErrorOptions) {
+    super('Email is already registered', options);
   }
 }

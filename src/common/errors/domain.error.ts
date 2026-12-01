@@ -4,6 +4,7 @@
  */
 export const DomainErrorCode = {
   EMAIL_ALREADY_EXISTS: 'EMAIL_ALREADY_EXISTS',
+  INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
 } as const;
 
 export type DomainErrorCode =
@@ -12,8 +13,8 @@ export type DomainErrorCode =
 export abstract class DomainError extends Error {
   abstract readonly code: DomainErrorCode;
 
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = new.target.name;
   }
 }

@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../persistence/generated/prisma/client.js';
 import { PrismaService } from '../persistence/prisma.service.js';
 import { EmailAlreadyExistsError } from './errors/email-already-exists.error.js';
-import type { CreateUserData, PublicUser } from './user.types.js';
+import type {
+  CreateUserData,
+  PublicUser,
+  UserCredentials,
+} from './user.types.js';
 
 /** Selects exactly the PublicUser fields. */
 const publicUserSelect = {
@@ -27,6 +31,13 @@ export class UserRepository {
       select: { id: true },
     });
     return user !== null;
+  }
+
+  async findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
+    return this.prisma.user.findUnique({
+      where: { email },
+      select: { ...publicUserSelect, passwordHash: true },
+    });
   }
 
   /** @throws EmailAlreadyExistsError when the email is already registered. */

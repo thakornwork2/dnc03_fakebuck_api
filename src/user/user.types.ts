@@ -24,3 +24,11 @@ export interface CreateUserData {
   passwordHash: string;
   displayName?: string;
 }
+
+/**
+ * A user including the stored password hash. Only for verifying a password;
+ * never return it to clients (strip passwordHash first).
+ */
+export interface UserCredentials extends PublicUser {
+  passwordHash: string;
+}

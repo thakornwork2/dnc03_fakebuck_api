@@ -8,6 +8,7 @@ export const ErrorCode = {
   CONFLICT: 'CONFLICT',
   EMAIL_ALREADY_EXISTS: 'EMAIL_ALREADY_EXISTS',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
+  NOT_IMPLEMENTED: 'NOT_IMPLEMENTED',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

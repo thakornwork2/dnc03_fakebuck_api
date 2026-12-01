@@ -2,7 +2,7 @@
 
 Sign in with email and password and receive an access token.
 
-> **Status:** planned, not implemented (last updated 2026-12-01). This page is the proposed contract. Items under [Open decisions](#open-decisions) must be settled before it is built.
+> **Status:** in progress (last updated 2026-12-01). The endpoint validates the request and checks the email and password (`401` when they do not match), but access tokens are not built yet: correct credentials return [`501 NOT_IMPLEMENTED`](#501-not-implemented--not_implemented). The `200` response below is the planned contract. Items under [Open decisions](#open-decisions) must be settled before they are built.
 
 ## Endpoint
 
@@ -24,9 +24,9 @@ The body must be a JSON object. Fields not listed above are ignored (stripped).
 
 The password is **not** checked against the register rules (length 8+, allowed characters). A password that breaks those rules simply does not match and returns `401 INVALID_CREDENTIALS`. This keeps old accounts working if the register rules change, and does not tell an attacker what the rules are.
 
-Schema (planned): `src/auth/dto/login.dto.ts`
+Schema: `src/auth/dto/login.dto.ts` (email rules shared with register in `src/auth/dto/fields.ts`)
 
-Implementation (planned): `AuthController` → `AuthService` → `UserService` (finds the user, verifies with `HashService.verify`) → `UserRepository`.
+Implementation: `AuthController.login` → `AuthService.login` → `AuthService.verifyCredentials` (`UserService.findCredentialsByEmail` → `UserRepository`, then `HashService.verify`) → token (not built yet).
 
 ### Example
 
@@ -40,6 +40,8 @@ Implementation (planned): `AuthController` → `AuthService` → `UserService` (
 ## Responses
 
 ### 200 OK
+
+> **Not implemented yet.**
 
 The email and password are correct. The result is wrapped in `data` (`DataResponse<LoginResult>`). The password and its hash are never returned.
 
@@ -133,13 +135,26 @@ The body is not valid JSON.
 
 The email is not registered, or the password is wrong. Both cases return exactly the same response, so the endpoint cannot be used to find out which emails are registered.
 
-To keep the response time the same too, the server still runs a password verify against a dummy argon2 hash when the email is not found.
+To keep the response time the same too, the server still runs a password verify against a dummy argon2 hash (created at startup) when the email is not found.
 
 ```json
 {
   "error": {
     "code": "INVALID_CREDENTIALS",
     "message": "Email or password is incorrect"
+  }
+}
+```
+
+### 501 Not Implemented — `NOT_IMPLEMENTED`
+
+Temporary. Returned when the email and password are correct, because access tokens are not built yet. It will be replaced by `200 OK`.
+
+```json
+{
+  "error": {
+    "code": "NOT_IMPLEMENTED",
+    "message": "Access tokens are not implemented yet"
   }
 }
 ```

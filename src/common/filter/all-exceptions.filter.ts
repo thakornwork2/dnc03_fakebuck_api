@@ -17,6 +17,7 @@ import {
 /** HTTP status for each domain error code. A missing code fails to compile. */
 const statusByDomainCode = {
   EMAIL_ALREADY_EXISTS: HttpStatus.CONFLICT,
+  INVALID_CREDENTIALS: HttpStatus.UNAUTHORIZED,
 } satisfies Record<DomainErrorCode, HttpStatus>;
 
 function toStatus(code: DomainErrorCode): HttpStatus {
