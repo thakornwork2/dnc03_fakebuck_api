@@ -27,6 +27,6 @@ A route handler can return a web `Response`, a `ReadableStream` or an async gene
 
 Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`). This project has no test setup.
 
-In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default), `src/app.module.ts` is the root module that imports the others.
+In this project, `src/main.ts` creates the app and listens on `PORT` (8000 by default), `src/app.module.ts` is the root module that imports the others.
 
 
