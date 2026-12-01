@@ -18,6 +18,15 @@ export class AppConfigService {
     return this.config.get('DATABASE_URL', { infer: true });
   }
 
+  get jwtSecret(): string {
+    return this.config.get('JWT_SECRET', { infer: true });
+  }
+
+  /** Access token lifetime in seconds. */
+  get jwtExpiresIn(): number {
+    return this.config.get('JWT_EXPIRES_IN', { infer: true });
+  }
+
   get isProduction(): boolean {
     return this.nodeEnv === 'production';
   }
