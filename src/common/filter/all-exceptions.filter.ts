@@ -43,10 +43,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     const { status, body } = this.toErrorBody(exception);
     if (status >= 500) {
-      this.logger.error(
-        exception instanceof Error ? exception.message : String(exception),
-        exception instanceof Error ? exception.stack : undefined,
-      );
+      const { message, stack } = toLogEntry(exception);
+      this.logger.error(message, stack);
     }
 
     httpAdapter.reply(
@@ -101,6 +99,34 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     return { status: HttpStatus.INTERNAL_SERVER_ERROR, body: internalError() };
   }
+}
+
+/**
+ * Errors whose message repeats the arguments they were called with, e.g.
+ * PrismaClientValidationError prints the whole `data` object, including
+ * passwordHash. Only their name and stack frames are logged.
+ */
+const ERRORS_WITH_SENSITIVE_MESSAGE = new Set(['PrismaClientValidationError']);
+
+function toLogEntry(exception: unknown): { message: string; stack?: string } {
+  if (!(exception instanceof Error)) {
+    return { message: String(exception) };
+  }
+  if (ERRORS_WITH_SENSITIVE_MESSAGE.has(exception.name)) {
+    return {
+      message: `${exception.name} (message omitted: may contain sensitive data)`,
+      stack: stackFramesOnly(exception.stack),
+    };
+  }
+  return { message: exception.message, stack: exception.stack };
+}
+
+/** A stack starts with "Name: message"; keep only the "    at ..." lines. */
+function stackFramesOnly(stack: string | undefined): string | undefined {
+  return stack
+    ?.split('\n')
+    .filter((line) => line.trimStart().startsWith('at '))
+    .join('\n');
 }
 
 function internalError(): ErrorBody {
