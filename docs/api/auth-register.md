@@ -2,7 +2,7 @@
 
 Create a new user account.
 
-> **Status:** in progress. The endpoint currently validates the request and returns the normalized data. It rejects an email that is already registered (`409`), but does **not** hash the password or save the user yet; see [Planned](#planned).
+> **Status:** implemented. The endpoint validates the request, rejects an already registered email (`409`), hashes the password with argon2id and saves the user.
 
 ## Endpoint
 
@@ -66,8 +66,6 @@ The user was created. The user is wrapped in `data`. The password and its hash a
   }
 }
 ```
-
-> **Not implemented yet.** Until users are saved to the database, the endpoint returns only `{ "email": ..., "displayName": ... }`, not wrapped in `data`.
 
 ### Error format
 
@@ -220,10 +218,3 @@ curl -X POST http://localhost:8000/auth/register \
   -H 'Content-Type: application/json' \
   -d '{"email":"john@example.com","password":"Abc_123!*","displayName":"John"}'
 ```
-
-## Planned
-
-Not implemented yet. This section will move into [Responses](#responses) once it is built.
-
-- Hash the password and store the user in `users`.
-- Return the `201 Created` body described above (`{ "data": { ... } }`).
