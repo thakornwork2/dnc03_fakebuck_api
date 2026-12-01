@@ -7,11 +7,21 @@ import {
   Logger,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
+import { DomainError, type DomainErrorCode } from '../errors/domain.error.js';
 import {
   type ErrorBody,
   ErrorCode,
   type ErrorResponse,
 } from '../errors/error-response.js';
+
+/** HTTP status for each domain error code. A missing code fails to compile. */
+const statusByDomainCode = {
+  EMAIL_ALREADY_EXISTS: HttpStatus.CONFLICT,
+} satisfies Record<DomainErrorCode, HttpStatus>;
+
+function toStatus(code: DomainErrorCode): HttpStatus {
+  return statusByDomainCode[code];
+}
 
 const codeByStatus: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.BAD_REQUEST]: ErrorCode.BAD_REQUEST,
@@ -57,6 +67,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
           code: ErrorCode.INVALID_JSON,
           message: 'Request body is not valid JSON',
         },
+      };
+    }
+
+    if (exception instanceof DomainError) {
+      return {
+        status: toStatus(exception.code),
+        body: { code: exception.code, message: exception.message },
       };
     }
 
