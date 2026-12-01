@@ -11,7 +11,7 @@ import {
   type ErrorBody,
   ErrorCode,
   type ErrorResponse,
-} from './error-response.js';
+} from '../errors/error-response.js';
 
 const codeByStatus: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.BAD_REQUEST]: ErrorCode.BAD_REQUEST,

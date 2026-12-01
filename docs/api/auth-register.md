@@ -2,7 +2,7 @@
 
 Create a new user account.
 
-> **Status:** in progress. The endpoint currently validates the request and returns the normalized data. It does **not** hash the password or save the user yet; see [Planned](#planned).
+> **Status:** in progress. The endpoint currently validates the request and returns the normalized data. It rejects an email that is already registered (`409`), but does **not** hash the password or save the user yet; see [Planned](#planned).
 
 ## Endpoint
 
@@ -17,20 +17,20 @@ Create a new user account.
 
 | Field | Type | Required | Rules |
 |---|---|---|---|
-| `email` | string | Yes | Valid email address. Leading/trailing spaces are trimmed and the value is lowercased before validation. |
-| `password` | string | Yes | 8–72 characters. |
+| `email` | string | Yes | Valid email address, at most 254 characters. Leading/trailing spaces are trimmed and the value is lowercased before validation. |
+| `password` | string | Yes | 8–128 characters. Allowed: `A-Z`, `a-z`, `0-9`, `*`, `_`, `!`. No spaces or other characters. |
 | `displayName` | string | No | 1–100 characters after trimming. |
 
-Fields not listed above are ignored (stripped).
+The body must be a JSON object. Fields not listed above are ignored (stripped).
 
-Schema: `src/auth/schemas/register.schema.ts`
+Schema: `src/auth/dto/register.dto.ts`
 
 ### Example
 
 ```json
 {
   "email": "john@example.com",
-  "password": "supersecret",
+  "password": "Abc_123!*",
   "displayName": "John"
 }
 ```
@@ -100,19 +100,19 @@ The body fails validation. Every invalid field is listed in `details`.
       {
         "field": "email",
         "code": "invalid_format",
-        "message": "Invalid email address"
+        "message": "Email must be a valid email address"
       },
       {
         "field": "password",
         "code": "too_small",
-        "message": "Too small: expected string to have >=8 characters"
+        "message": "Password must be at least 8 characters"
       }
     ]
   }
 }
 ```
 
-Missing fields:
+Missing fields (body is `{}`):
 
 ```json
 {
@@ -123,17 +123,56 @@ Missing fields:
       {
         "field": "email",
         "code": "invalid_type",
-        "message": "Invalid input: expected string, received undefined"
+        "message": "Email is required"
       },
       {
         "field": "password",
         "code": "invalid_type",
-        "message": "Invalid input: expected string, received undefined"
+        "message": "Password is required"
       }
     ]
   }
 }
 ```
+
+No body, or a body that is not a JSON object (e.g. `[]`). `field` is `""` because the error is about the whole body:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Request validation failed",
+    "details": [
+      {
+        "field": "",
+        "code": "invalid_type",
+        "message": "Request body is required"
+      }
+    ]
+  }
+}
+```
+
+All validation messages:
+
+| `field` | `code` | `message` |
+|---|---|---|
+| `""` | `invalid_type` | `Request body is required` |
+| `""` | `invalid_type` | `Request body must be a JSON object` |
+| `email` | `invalid_type` | `Email is required` |
+| `email` | `invalid_type` | `Email must be a string` |
+| `email` | `invalid_format` | `Email must be a valid email address` |
+| `email` | `too_big` | `Email must be at most 254 characters` |
+| `password` | `invalid_type` | `Password is required` |
+| `password` | `invalid_type` | `Password must be a string` |
+| `password` | `too_small` | `Password must be at least 8 characters` |
+| `password` | `too_big` | `Password must be at most 128 characters` |
+| `password` | `invalid_format` | `Password may contain only A-Z, a-z, 0-9, *, _ and !` |
+| `displayName` | `invalid_type` | `Display name must be a string` |
+| `displayName` | `too_small` | `Display name must not be empty` |
+| `displayName` | `too_big` | `Display name must be at most 100 characters` |
+
+Messages may change; branch on `code` and `field`, not on `message`.
 
 ### 400 Bad Request — `INVALID_JSON`
 
@@ -150,9 +189,7 @@ The body is not valid JSON.
 
 ### 409 Conflict — `EMAIL_ALREADY_EXISTS`
 
-> **Not implemented yet.** Returned once users are saved to the database.
-
-The email is already registered.
+The email is already registered. Emails are compared after trimming and lowercasing, so ` John@Example.com ` and `john@example.com` are the same.
 
 ```json
 {
@@ -181,7 +218,7 @@ Unexpected server error. No internal details are returned; the error is logged o
 ```bash
 curl -X POST http://localhost:8000/auth/register \
   -H 'Content-Type: application/json' \
-  -d '{"email":"john@example.com","password":"supersecret","displayName":"John"}'
+  -d '{"email":"john@example.com","password":"Abc_123!*","displayName":"John"}'
 ```
 
 ## Planned
@@ -190,4 +227,3 @@ Not implemented yet. This section will move into [Responses](#responses) once it
 
 - Hash the password and store the user in `users`.
 - Return the `201 Created` body described above (`{ "data": { ... } }`).
-- Return `409 Conflict` (`EMAIL_ALREADY_EXISTS`) when the email is already registered.
