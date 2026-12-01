@@ -2,25 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../persistence/generated/prisma/client.js';
 import { PrismaService } from '../persistence/prisma.service.js';
 import { EmailAlreadyExistsError } from './errors/email-already-exists.error.js';
+import type { CreateUserData, PublicUser } from './user.types.js';
 
-export interface CreateUserData {
-  email: string;
-  passwordHash: string;
-  displayName?: string;
-}
-
-/** User fields that are safe to return to clients (never passwordHash). */
-export interface PublicUser {
-  id: string;
-  email: string;
-  displayName: string | null;
-  bio: string | null;
-  profileImageUrl: string | null;
-  coverImageUrl: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
+/** Selects exactly the PublicUser fields. */
 const publicUserSelect = {
   id: true,
   email: true,

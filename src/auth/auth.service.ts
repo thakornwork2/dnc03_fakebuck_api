@@ -1,6 +1,7 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { ErrorCode } from '../common/errors/error-response.js';
-import { type PublicUser, UserService } from '../user/user.service.js';
+import { UserService } from '../user/user.service.js';
+import type { PublicUser } from '../user/user.types.js';
 import type { RegisterDto } from './dto/register.dto.js';
 
 @Injectable()

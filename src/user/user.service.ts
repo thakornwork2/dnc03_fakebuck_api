@@ -1,15 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { HashService } from '../hash/hash.service.js';
-import { type PublicUser, UserRepository } from './user.repository.js';
-
-export type { PublicUser } from './user.repository.js';
-
-export interface CreateUserInput {
-  email: string;
-  /** Plain password; hashed before saving. */
-  password: string;
-  displayName?: string;
-}
+import { UserRepository } from './user.repository.js';
+import type { CreateUserInput, PublicUser } from './user.types.js';
 
 @Injectable()
 export class UserService {
