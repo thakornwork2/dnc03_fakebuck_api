@@ -2,7 +2,7 @@
 
 Create a new user account.
 
-> **Status:** implemented. The endpoint validates the request, rejects an already registered email (`409`), hashes the password with argon2id and saves the user.
+> **Status:** implemented (last updated 2026-12-01). The endpoint validates the request, rejects an already registered email (`409`, including concurrent requests with the same email), hashes the password with argon2id and saves the user.
 
 ## Endpoint
 
@@ -25,6 +25,8 @@ The body must be a JSON object. Fields not listed above are ignored (stripped).
 
 Schema: `src/auth/dto/register.dto.ts`
 
+Implementation: `AuthController` → `AuthService` → `UserService` (hashes with `HashService`) → `UserRepository`.
+
 ### Example
 
 ```json
@@ -39,7 +41,7 @@ Schema: `src/auth/dto/register.dto.ts`
 
 ### 201 Created
 
-The user was created. The user is wrapped in `data`. The password and its hash are never returned.
+The user was created. The user is wrapped in `data` (`DataResponse<PublicUser>`). The password and its hash are never returned.
 
 | Field | Type | Description |
 |---|---|---|
@@ -188,6 +190,8 @@ The body is not valid JSON.
 ### 409 Conflict — `EMAIL_ALREADY_EXISTS`
 
 The email is already registered. Emails are compared after trimming and lowercasing, so ` John@Example.com ` and `john@example.com` are the same.
+
+If two requests register the same email at the same time, the database unique constraint rejects the second one and it also gets this `409`.
 
 ```json
 {
