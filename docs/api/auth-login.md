@@ -11,7 +11,7 @@ Sign in with email and password and receive an access token.
 | **Method** | `POST` |
 | **Path** | `/auth/login` |
 | **Content-Type** | `application/json` |
-| **Authentication** | None |
+| **Authentication** | None (`@Public()`; every other route needs a token, see [AuthGuard](auth-me.md#auth-guard)) |
 
 ## Request body
 
@@ -161,7 +161,7 @@ Unexpected server error. No internal details are returned; the error is logged o
 
 A JWT signed with HS256 using `JWT_SECRET`. The algorithm is fixed in code (`src/token/token.module.ts`), not read from the environment. The verify settings there also allow only HS256, so a token with any other `alg` (including `none`) will be rejected.
 
-> **Not used yet:** no endpoint checks the token yet. A guard that reads `Authorization: Bearer <accessToken>` and verifies it is planned.
+Endpoints that need a signed-in user check it with `AuthGuard`, for example [`GET /auth/me`](auth-me.md).
 
 | Claim | Description |
 |---|---|

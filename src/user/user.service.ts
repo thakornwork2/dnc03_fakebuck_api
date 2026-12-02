@@ -18,6 +18,10 @@ export class UserService {
     return this.userRepository.existsByEmail(email);
   }
 
+  findById(id: string): Promise<PublicUser | null> {
+    return this.userRepository.findById(id);
+  }
+
   /** For verifying a password only; the hash must never reach a client. */
   findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
     return this.userRepository.findCredentialsByEmail(email);
