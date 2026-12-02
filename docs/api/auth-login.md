@@ -2,7 +2,7 @@
 
 Sign in with email and password and receive an access token.
 
-> **Status:** in progress (last updated 2026-12-01). The endpoint validates the request and checks the email and password (`401` when they do not match), but access tokens are not built yet: correct credentials return [`501 NOT_IMPLEMENTED`](#501-not-implemented--not_implemented). The `200` response below is the planned contract. Items under [Open decisions](#open-decisions) must be settled before they are built.
+> **Status:** implemented (last updated 2026-12-02). Correct credentials return `200` with a signed JWT access token. Items under [Open decisions](#open-decisions) are still open.
 
 ## Endpoint
 
@@ -26,7 +26,7 @@ The password is **not** checked against the register rules (length 8+, allowed c
 
 Schema: `src/auth/dto/login.dto.ts` (email rules shared with register in `src/auth/dto/fields.ts`)
 
-Implementation: `AuthController.login` → `AuthService.login` → `AuthService.verifyCredentials` (`UserService.findCredentialsByEmail` → `UserRepository`, then `HashService.verify`) → token (not built yet).
+Implementation: `AuthController.login` → `AuthService.login` → `AuthService.verifyCredentials` (`UserService.findCredentialsByEmail` → `UserRepository`, then `HashService.verify`) → `TokenService.createAccessToken`.
 
 ### Example
 
@@ -41,15 +41,13 @@ Implementation: `AuthController.login` → `AuthService.login` → `AuthService.
 
 ### 200 OK
 
-> **Not implemented yet.**
-
 The email and password are correct. The result is wrapped in `data` (`DataResponse<LoginResult>`). The password and its hash are never returned.
 
 | Field | Type | Description |
 |---|---|---|
-| `data.accessToken` | string | Token to send as `Authorization: Bearer <accessToken>` on authenticated requests. |
+| `data.accessToken` | string | JWT to send as `Authorization: Bearer <accessToken>` on authenticated requests. See [Access token](#access-token). |
 | `data.tokenType` | string | Always `"Bearer"`. |
-| `data.expiresIn` | number | Seconds until `accessToken` expires. |
+| `data.expiresIn` | number | Seconds until `accessToken` expires (`JWT_EXPIRES_IN`, default 3600). |
 | `data.user` | object | The signed-in user, same fields as `data` in the [register 201 response](auth-register.md#201-created). |
 
 ```json
@@ -146,19 +144,6 @@ To keep the response time the same too, the server still runs a password verify 
 }
 ```
 
-### 501 Not Implemented — `NOT_IMPLEMENTED`
-
-Temporary. Returned when the email and password are correct, because access tokens are not built yet. It will be replaced by `200 OK`.
-
-```json
-{
-  "error": {
-    "code": "NOT_IMPLEMENTED",
-    "message": "Access tokens are not implemented yet"
-  }
-}
-```
-
 ### 500 Internal Server Error — `INTERNAL_ERROR`
 
 Unexpected server error. No internal details are returned; the error is logged on the server.
@@ -172,6 +157,26 @@ Unexpected server error. No internal details are returned; the error is logged o
 }
 ```
 
+## Access token
+
+A JWT signed with HS256 using `JWT_SECRET`. The algorithm is fixed in code (`src/token/token.module.ts`), not read from the environment. The verify settings there also allow only HS256, so a token with any other `alg` (including `none`) will be rejected.
+
+> **Not used yet:** no endpoint checks the token yet. A guard that reads `Authorization: Bearer <accessToken>` and verifies it is planned.
+
+| Claim | Description |
+|---|---|
+| `sub` | The user's `id`. |
+| `iat` | Issued at (Unix seconds). |
+| `exp` | Expires at (Unix seconds), `iat + JWT_EXPIRES_IN`. |
+
+```json
+{ "sub": "019ad8f2-7c4e-7b3a-9f21-5d6e8a1b2c3d", "iat": 1796179430, "exp": 1796183030 }
+```
+
+The token is not stored on the server, so it cannot be revoked before it expires. Clients must not rely on any other claims.
+
+Implementation: `src/token/token.service.ts` (`TokenService.createAccessToken`).
+
 ## Example request
 
 ```bash
@@ -182,9 +187,6 @@ curl -X POST http://localhost:8000/auth/login \
 
 ## Open decisions
 
-Not decided yet. The contract above assumes the first option of each.
-
-- **Token format:** a signed JWT access token (`@nestjs/jwt`) or an opaque token stored in the database. A JWT needs no lookup per request but cannot be revoked before it expires.
-- **Token lifetime and refresh:** `expiresIn` of 3600 s (1 hour) with no refresh token, or a short access token plus a refresh token (e.g. in an `httpOnly` cookie, which would add a `Set-Cookie` header to the `200` response).
-- **Token in body or cookie:** return `accessToken` in the JSON body (shown above) or set it as an `httpOnly` cookie.
+- **Token lifetime and refresh:** currently `expiresIn` of 3600 s (1 hour) with no refresh token. Alternative: a short access token plus a refresh token (e.g. in an `httpOnly` cookie, which would add a `Set-Cookie` header to the `200` response).
+- **Token in body or cookie:** currently `accessToken` is returned in the JSON body. Alternative: set it as an `httpOnly` cookie.
 - **Rate limiting:** limit failed attempts per IP and per email with `@nestjs/throttler`, which adds `429 Too Many Requests` (`TOO_MANY_REQUESTS`). Each login runs argon2 (64 MiB of memory), so this also protects the server.

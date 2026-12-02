@@ -1,12 +1,12 @@
 import {
   ConflictException,
   Injectable,
-  NotImplementedException,
   type OnModuleInit,
 } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { ErrorCode } from '../common/errors/error-response.js';
 import { HashService } from '../hash/hash.service.js';
+import { TokenService } from '../token/token.service.js';
 import { UserService } from '../user/user.service.js';
 import type { PublicUser } from '../user/user.types.js';
 import type { LoginResult } from './auth.types.js';
@@ -25,6 +25,7 @@ export class AuthService implements OnModuleInit {
   constructor(
     private readonly userService: UserService,
     private readonly hashService: HashService,
+    private readonly tokenService: TokenService,
   ) {}
 
   /** Built at startup so even the first login has the usual response time. */
@@ -74,14 +75,11 @@ export class AuthService implements OnModuleInit {
 
   /** @throws InvalidCredentialsError for an unknown email or a wrong password. */
   async login(input: LoginDto): Promise<LoginResult> {
-    await this.verifyCredentials(input.email, input.password);
+    const user = await this.verifyCredentials(input.email, input.password);
+    const { token, expiresIn } = await this.tokenService.createAccessToken(
+      user.id,
+    );
 
-    // TODO: issue an access token for the verified user and return
-    // { accessToken, tokenType, expiresIn, user } once the token format is
-    // decided (docs/api/auth-login.md, "Open decisions").
-    throw new NotImplementedException({
-      code: ErrorCode.NOT_IMPLEMENTED,
-      message: 'Access tokens are not implemented yet',
-    });
+    return { accessToken: token, tokenType: 'Bearer', expiresIn, user };
   }
 }
