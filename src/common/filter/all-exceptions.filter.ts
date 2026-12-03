@@ -21,6 +21,11 @@ const statusByDomainCode = {
   USER_NOT_FOUND: HttpStatus.NOT_FOUND,
   INVALID_IMAGE: HttpStatus.BAD_REQUEST,
   IMAGE_UPLOAD_FAILED: HttpStatus.BAD_GATEWAY,
+  CANNOT_FRIEND_SELF: HttpStatus.BAD_REQUEST,
+  FRIEND_REQUEST_NOT_FOUND: HttpStatus.NOT_FOUND,
+  FRIENDSHIP_NOT_FOUND: HttpStatus.NOT_FOUND,
+  FRIEND_REQUEST_ALREADY_EXISTS: HttpStatus.CONFLICT,
+  ALREADY_FRIENDS: HttpStatus.CONFLICT,
 } satisfies Record<DomainErrorCode, HttpStatus>;
 
 function toStatus(code: DomainErrorCode): HttpStatus {
