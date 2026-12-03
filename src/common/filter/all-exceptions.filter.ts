@@ -18,6 +18,7 @@ import {
 const statusByDomainCode = {
   EMAIL_ALREADY_EXISTS: HttpStatus.CONFLICT,
   INVALID_CREDENTIALS: HttpStatus.UNAUTHORIZED,
+  USER_NOT_FOUND: HttpStatus.NOT_FOUND,
 } satisfies Record<DomainErrorCode, HttpStatus>;
 
 function toStatus(code: DomainErrorCode): HttpStatus {

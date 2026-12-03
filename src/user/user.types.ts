@@ -10,6 +10,20 @@ export interface PublicUser {
   updatedAt: Date;
 }
 
+/**
+ * What other users see on a profile page. Smaller than PublicUser: no email
+ * (privacy) and no updatedAt. The owner gets those from GET /auth/me.
+ */
+export type UserProfile = Pick<
+  PublicUser,
+  | 'id'
+  | 'displayName'
+  | 'bio'
+  | 'profileImageUrl'
+  | 'coverImageUrl'
+  | 'createdAt'
+>;
+
 /** Input for UserService.create. */
 export interface CreateUserInput {
   email: string;

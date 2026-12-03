@@ -6,6 +6,7 @@ import type {
   CreateUserData,
   PublicUser,
   UserCredentials,
+  UserProfile,
 } from './user.types.js';
 
 /** Selects exactly the PublicUser fields. */
@@ -18,6 +19,16 @@ const publicUserSelect = {
   coverImageUrl: true,
   createdAt: true,
   updatedAt: true,
+} as const;
+
+/** Selects exactly the UserProfile fields. */
+const userProfileSelect = {
+  id: true,
+  displayName: true,
+  bio: true,
+  profileImageUrl: true,
+  coverImageUrl: true,
+  createdAt: true,
 } as const;
 
 /** The only place that talks to Prisma for users. */
@@ -37,6 +48,14 @@ export class UserRepository {
     return this.prisma.user.findUnique({
       where: { id },
       select: publicUserSelect,
+    });
+  }
+
+  /** `id` must be a UUID: users.id is a uuid column, so any other value fails the query. */
+  async findProfileById(id: string): Promise<UserProfile | null> {
+    return this.prisma.user.findUnique({
+      where: { id },
+      select: userProfileSelect,
     });
   }
 
