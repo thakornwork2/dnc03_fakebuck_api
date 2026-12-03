@@ -79,7 +79,7 @@ export class UserController {
 
   /**
    * Replace the signed-in user's profile picture.
-   * See docs/api/users-me-images.md.
+   * See docs/users/update-images.md.
    */
   @Put('me/profile-image')
   @Header('Cache-Control', 'no-store')

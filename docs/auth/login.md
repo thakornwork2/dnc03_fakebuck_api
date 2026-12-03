@@ -11,13 +11,13 @@ Sign in with email and password and receive an access token.
 | **Method** | `POST` |
 | **Path** | `/auth/login` |
 | **Content-Type** | `application/json` |
-| **Authentication** | None (`@Public()`; every other route needs a token, see [AuthGuard](auth-me.md#auth-guard)) |
+| **Authentication** | None (`@Public()`; every other route needs a token, see [AuthGuard](me.md#auth-guard)) |
 
 ## Request body
 
 | Field | Type | Required | Rules |
 |---|---|---|---|
-| `email` | string | Yes | Valid email address, at most 254 characters. Leading/trailing spaces are trimmed and the value is lowercased before validation (same as [register](auth-register.md)). |
+| `email` | string | Yes | Valid email address, at most 254 characters. Leading/trailing spaces are trimmed and the value is lowercased before validation (same as [register](register.md)). |
 | `password` | string | Yes | 1–128 characters. Not trimmed. |
 
 The body must be a JSON object. Fields not listed above are ignored (stripped).
@@ -48,7 +48,7 @@ The email and password are correct. The result is wrapped in `data` (`DataRespon
 | `data.accessToken` | string | JWT to send as `Authorization: Bearer <accessToken>` on authenticated requests. See [Access token](#access-token). |
 | `data.tokenType` | string | Always `"Bearer"`. |
 | `data.expiresIn` | number | Seconds until `accessToken` expires (`JWT_EXPIRES_IN`, default 3600). |
-| `data.user` | object | The signed-in user, same fields as `data` in the [register 201 response](auth-register.md#201-created). |
+| `data.user` | object | The signed-in user, same fields as `data` in the [register 201 response](register.md#201-created). |
 
 ```json
 {
@@ -72,7 +72,7 @@ The email and password are correct. The result is wrapped in `data` (`DataRespon
 
 ### Error format
 
-Same as [register](auth-register.md#error-format): every error is wrapped in `error` with `code`, `message` and, for validation errors only, `details`.
+Same as [register](register.md#error-format): every error is wrapped in `error` with `code`, `message` and, for validation errors only, `details`.
 
 ### 400 Bad Request — `VALIDATION_ERROR`
 
@@ -161,7 +161,7 @@ Unexpected server error. No internal details are returned; the error is logged o
 
 A JWT signed with HS256 using `JWT_SECRET`. The algorithm is fixed in code (`src/token/token.module.ts`), not read from the environment. The verify settings there also allow only HS256, so a token with any other `alg` (including `none`) will be rejected.
 
-Endpoints that need a signed-in user check it with `AuthGuard`, for example [`GET /auth/me`](auth-me.md).
+Endpoints that need a signed-in user check it with `AuthGuard`, for example [`GET /auth/me`](me.md).
 
 | Claim | Description |
 |---|---|

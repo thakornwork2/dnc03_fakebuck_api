@@ -54,7 +54,7 @@ If saving to the database fails after the upload, the new picture is already on 
 
 ### 200 OK
 
-The picture was replaced. The updated user is wrapped in `data` (`DataResponse<PublicUser>`), with the same fields as [`GET /auth/me`](auth-me.md#200-ok), so the web app can update the header without another call.
+The picture was replaced. The updated user is wrapped in `data` (`DataResponse<PublicUser>`), with the same fields as [`GET /auth/me`](../auth/me.md#200-ok), so the web app can update the header without another call.
 
 ```json
 {
@@ -75,7 +75,7 @@ Header: `Cache-Control: no-store` (personal data, depends on the token).
 
 ### Error format
 
-Same as [register](auth-register.md#error-format): every error is wrapped in `error` with `code` and `message`, and `details` for validation errors.
+Same as [register](../auth/register.md#error-format): every error is wrapped in `error` with `code` and `message`, and `details` for validation errors.
 
 ### 400 Bad Request — `VALIDATION_ERROR`
 
@@ -130,7 +130,7 @@ The file passed the magic-byte check but Cloudinary could not read it as an imag
 
 ### 401 Unauthorized — `UNAUTHORIZED`
 
-No token, or an invalid or expired one. Same cases as [`/auth/me`](auth-me.md#401-unauthorized--unauthorized).
+No token, or an invalid or expired one. Same cases as [`/auth/me`](../auth/me.md#401-unauthorized--unauthorized).
 
 ### 502 Bad Gateway — `IMAGE_UPLOAD_FAILED`
 

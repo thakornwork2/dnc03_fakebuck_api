@@ -2,8 +2,8 @@
 
 > **สถานะ:** implement ครบแล้ว (อัปเดต 2026-12-03)
 >
-> - เอกสาร endpoint: [`docs/api/users-me-images.md`](api/users-me-images.md)
-> - แผนรวม api + web: [`docs/plans/profile-image-upload.md`](plans/profile-image-upload.md)
+> - เอกสาร endpoint: [`docs/users/update-images.md`](../users/update-images.md)
+> - แผนรวม api + web: [`docs/plans/profile-image-upload.md`](profile-image-upload.md)
 > - ส่วนของ web อยู่ที่ `web/docs/profile-images.md`
 
 ## ที่มา
@@ -94,11 +94,11 @@ public_id ที่ใช้:
 
 ### Docs
 
-- `docs/api/users-me-images.md` (ทั้ง 2 endpoint ในไฟล์เดียว)
+- `docs/users/update-images.md` (ทั้ง 2 endpoint ในไฟล์เดียว)
 
 ## ลำดับการ implement
 
-- [x] **1. Docs ของ endpoint** → `docs/api/users-me-images.md`
+- [x] **1. Docs ของ endpoint** → `docs/users/update-images.md`
 - [x] **2. Config Cloudinary** env schema, `.env.example`, getter `cloudinary`
 - [x] **3. Route `PUT /users/me/profile-image`** มี `FileInterceptor('file')`
 - [x] **4. `ImageStorageModule` + Cloudinary** (`ImageStorageService`)

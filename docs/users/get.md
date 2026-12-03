@@ -14,7 +14,7 @@ The web app moved the profile page to `/profile/[userId]`. `GET /auth/me` only r
 |---|---|
 | **Method** | `GET` |
 | **Path** | `/users/:id` |
-| **Authentication** | Required: `Authorization: Bearer <accessToken>` (global [AuthGuard](auth-me.md#auth-guard), no `@Public()`) |
+| **Authentication** | Required: `Authorization: Bearer <accessToken>` (global [AuthGuard](../auth/me.md#auth-guard), no `@Public()`) |
 
 ## Request
 
@@ -60,11 +60,11 @@ Header: `Cache-Control: no-store`, like `/auth/me`, because the endpoint needs a
 
 ### Error format
 
-Same as [register](auth-register.md#error-format).
+Same as [register](../auth/register.md#error-format).
 
 ### 401 Unauthorized — `UNAUTHORIZED`
 
-No token, or an invalid or expired one. Same cases as [`/auth/me`](auth-me.md#401-unauthorized--unauthorized).
+No token, or an invalid or expired one. Same cases as [`/auth/me`](../auth/me.md#401-unauthorized--unauthorized).
 
 ### 404 Not Found — `USER_NOT_FOUND`
 
@@ -120,5 +120,5 @@ Each item was implemented with the proposed choice.
 1. **Who can see a profile:** signed-in users only (proposed, matches the web where every page needs a login) vs public (`@Public()`, would allow sharing a profile link with people who are not signed in).
 2. **A non-UUID `id`:** `404 USER_NOT_FOUND` (proposed: no user can have that id, and the web needs only one branch → `notFound()`) vs `400 VALIDATION_ERROR` with `details` (consistent with body validation; needs a custom pipe/exception to return 404 instead).
 3. **Fields for other users:** leave out `email` (proposed, privacy) vs show it like Facebook's optional "contact info". Showing it later is easy; hiding it after release is not.
-4. **Path:** `/users/:id` (proposed, REST resource) vs `/profiles/:id`. Related: [`/auth/me` vs `/users/me`](auth-me.md#open-decisions). Note `/users/me` would clash with `/users/:id` unless declared first.
+4. **Path:** `/users/:id` (proposed, REST resource) vs `/profiles/:id`. Related: [`/auth/me` vs `/users/me`](../auth/me.md#open-decisions). Note `/users/me` would clash with `/users/:id` unless declared first.
 5. **Name when `displayName` is `null`:** the web shows a fixed text (e.g. "ผู้ใช้ Fakebuck") vs make `displayName` required at register.

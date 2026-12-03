@@ -11,7 +11,7 @@ Create a new user account.
 | **Method** | `POST` |
 | **Path** | `/auth/register` |
 | **Content-Type** | `application/json` |
-| **Authentication** | None (`@Public()`; every other route needs a token, see [AuthGuard](auth-me.md#auth-guard)) |
+| **Authentication** | None (`@Public()`; every other route needs a token, see [AuthGuard](me.md#auth-guard)) |
 
 ## Request body
 

@@ -2,7 +2,7 @@
 
 Return the user who owns the access token.
 
-> **Status:** implemented (last updated 2026-12-02). This is the first endpoint that checks the access token from [login](auth-login.md), with our own global `AuthGuard`. Items under [Open decisions](#open-decisions) are still open.
+> **Status:** implemented (last updated 2026-12-02). This is the first endpoint that checks the access token from [login](login.md), with our own global `AuthGuard`. Items under [Open decisions](#open-decisions) are still open.
 
 ## Endpoint
 
@@ -18,7 +18,7 @@ No body and no query parameters. The user is taken only from the token.
 
 | Header | Required | Value |
 |---|---|---|
-| `Authorization` | Yes | `Bearer <accessToken>`, where `accessToken` comes from the [login 200 response](auth-login.md#200-ok). The scheme `Bearer` is case-insensitive. |
+| `Authorization` | Yes | `Bearer <accessToken>`, where `accessToken` comes from the [login 200 response](login.md#200-ok). The scheme `Bearer` is case-insensitive. |
 
 The token is accepted when all of these are true:
 
@@ -32,7 +32,7 @@ Implementation: the global `AuthGuard` (reads the header, `TokenService.verifyAc
 
 ### 200 OK
 
-The token is valid. The user is wrapped in `data` (`DataResponse<PublicUser>`), with the same fields as the [register 201 response](auth-register.md#201-created). The password and its hash are never returned.
+The token is valid. The user is wrapped in `data` (`DataResponse<PublicUser>`), with the same fields as the [register 201 response](register.md#201-created). The password and its hash are never returned.
 
 | Field | Type | Description |
 |---|---|---|
@@ -64,7 +64,7 @@ The `200` response has `Cache-Control: no-store`, because it holds personal data
 
 ### Error format
 
-Same as [register](auth-register.md#error-format): every error is wrapped in `error` with `code` and `message`.
+Same as [register](register.md#error-format): every error is wrapped in `error` with `code` and `message`.
 
 ### 401 Unauthorized — `UNAUTHORIZED`
 

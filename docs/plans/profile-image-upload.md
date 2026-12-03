@@ -63,7 +63,7 @@ Each step ends with something to look at. Stop after each step for review; ask b
 | **2** ✅ | `PUT /users/me/profile-image`: receive the file and upload it. No DB save yet; respond with the URL. | `curl -F file=@cat.jpg` → image appears in the Cloudinary console. |
 | **3** ✅ | Save the URL in the DB and respond with `PublicUser`. | `GET /users/:id` shows `profileImageUrl`. |
 | **3b** ✅ | `PUT /users/me/cover-image`: same path with the cover `public_id`, transformation and column. | curl → `coverImageUrl` set. |
-| **4** ✅ | Type (magic bytes)/size validation, `413 PAYLOAD_TOO_LARGE`, `400 INVALID_IMAGE`, `502 IMAGE_UPLOAD_FAILED`; update the endpoint doc [`docs/api/users-me-images.md`](../api/users-me-images.md) to "implemented". | curl with a `.txt` file and a 10 MB file → errors. |
+| **4** ✅ | Type (magic bytes)/size validation, `413 PAYLOAD_TOO_LARGE`, `400 INVALID_IMAGE`, `502 IMAGE_UPLOAD_FAILED`; update the endpoint doc [`docs/users/update-images.md`](../users/update-images.md) to "implemented". | curl with a `.txt` file and a 10 MB file → errors. |
 | **5** | Web: `uploadProfileImage(formData)` in the API layer, Server Action, `bodySizeLimit`. First a bare `<form>` + `<input type="file">`. | Upload from the browser; the picture changes. |
 | **6** | Web: real UI for both pictures (camera button → file picker → upload at once, spinner, refresh, errors). | Full flow from the profile page; header avatar changes too. |
 | Later | Preview dialog before saving, remove picture, crop in the browser. | |
@@ -74,6 +74,6 @@ Each step ends with something to look at. Stop after each step for review; ask b
 2. **Scope:** ✅ decided 2026-12-03: profile picture **and** cover. Built profile first, then cover on the same code path (step 3b).
 3. **Limits:** ✅ decided 2026-12-03: 5 MB; jpeg/png/webp, checked by magic bytes (`ParseFilePipe` + `FileTypeValidator`). Too large → `413 PAYLOAD_TOO_LARGE`; wrong type → `400 VALIDATION_ERROR`.
 4. **Cloudinary `public_id`:** ✅ decided 2026-12-03: fixed per user (`fakebuck/users/{id}/profile`) with `overwrite: true`. The old picture is replaced automatically, the new URL gets a new version (no stale cache), no new column and no migration.
-5. **Path:** `PUT /users/me/profile-image` and `PUT /users/me/cover-image` (proposed). Uses `/users/me`, which ties into the open [`/auth/me` vs `/users/me`](../api/auth-me.md#open-decisions) decision. Declare `me` routes before `:id` in `UserController`.
+5. **Path:** `PUT /users/me/profile-image` and `PUT /users/me/cover-image` (proposed). Uses `/users/me`, which ties into the open [`/auth/me` vs `/users/me`](../auth/me.md#open-decisions) decision. Declare `me` routes before `:id` in `UserController`.
 6. **Library:** ✅ decided 2026-12-03: the `cloudinary` SDK. [`@nestjs/storage`](https://docs.nestjs.com/application/file-storage.md) only has local disk, S3 and in-memory disks and no image transformations, so it does not cover Cloudinary.
 7. **Upload UX:** ✅ decided 2026-12-03: upload at once. Camera button → pick a file → upload, spinner while waiting, refresh when done (header avatar updates too). A preview dialog can be added later.
