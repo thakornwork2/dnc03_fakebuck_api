@@ -27,6 +27,19 @@ export class AppConfigService {
     return this.config.get('JWT_EXPIRES_IN', { infer: true });
   }
 
+  /** Credentials for uploading images to Cloudinary. */
+  get cloudinary(): {
+    cloudName: string;
+    apiKey: string;
+    apiSecret: string;
+  } {
+    return {
+      cloudName: this.config.get('CLOUDINARY_CLOUD_NAME', { infer: true }),
+      apiKey: this.config.get('CLOUDINARY_API_KEY', { infer: true }),
+      apiSecret: this.config.get('CLOUDINARY_API_SECRET', { infer: true }),
+    };
+  }
+
   get isProduction(): boolean {
     return this.nodeEnv === 'production';
   }

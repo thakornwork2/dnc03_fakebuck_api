@@ -2,10 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../persistence/generated/prisma/client.js';
 import { PrismaService } from '../persistence/prisma.service.js';
 import { EmailAlreadyExistsError } from './errors/email-already-exists.error.js';
+import { UserNotFoundError } from './errors/user-not-found.error.js';
 import type {
   CreateUserData,
   PublicUser,
   UserCredentials,
+  UserImageKind,
   UserProfile,
 } from './user.types.js';
 
@@ -66,6 +68,32 @@ export class UserRepository {
     });
   }
 
+  /**
+   * Saves a new picture URL in the column for `kind` and returns the updated user.
+   * @throws UserNotFoundError when the user no longer exists (e.g. deleted
+   * after the token was checked).
+   */
+  async updateImageUrl(
+    id: string,
+    kind: UserImageKind,
+    url: string,
+  ): Promise<PublicUser> {
+    const data =
+      kind === 'profile' ? { profileImageUrl: url } : { coverImageUrl: url };
+    try {
+      return await this.prisma.user.update({
+        where: { id },
+        data,
+        select: publicUserSelect,
+      });
+    } catch (error) {
+      if (isRecordNotFound(error)) {
+        throw new UserNotFoundError();
+      }
+      throw error;
+    }
+  }
+
   /** @throws EmailAlreadyExistsError when the email is already registered. */
   async create(data: CreateUserData): Promise<PublicUser> {
     try {
@@ -104,4 +132,12 @@ function isUniqueViolation(error: unknown, index: string): boolean {
     | { driverAdapterError?: { cause?: { constraint?: { index?: string } } } }
     | undefined;
   return meta?.driverAdapterError?.cause?.constraint?.index === index;
+}
+
+/** Prisma P2025 = the record to update or delete was not found. */
+function isRecordNotFound(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === 'P2025'
+  );
 }

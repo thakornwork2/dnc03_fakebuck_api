@@ -19,6 +19,8 @@ const statusByDomainCode = {
   EMAIL_ALREADY_EXISTS: HttpStatus.CONFLICT,
   INVALID_CREDENTIALS: HttpStatus.UNAUTHORIZED,
   USER_NOT_FOUND: HttpStatus.NOT_FOUND,
+  INVALID_IMAGE: HttpStatus.BAD_REQUEST,
+  IMAGE_UPLOAD_FAILED: HttpStatus.BAD_GATEWAY,
 } satisfies Record<DomainErrorCode, HttpStatus>;
 
 function toStatus(code: DomainErrorCode): HttpStatus {
@@ -31,6 +33,7 @@ const codeByStatus: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.FORBIDDEN]: ErrorCode.FORBIDDEN,
   [HttpStatus.NOT_FOUND]: ErrorCode.NOT_FOUND,
   [HttpStatus.CONFLICT]: ErrorCode.CONFLICT,
+  [HttpStatus.PAYLOAD_TOO_LARGE]: ErrorCode.PAYLOAD_TOO_LARGE,
 };
 
 @Catch()

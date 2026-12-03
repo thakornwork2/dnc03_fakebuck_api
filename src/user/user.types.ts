@@ -24,6 +24,9 @@ export type UserProfile = Pick<
   | 'createdAt'
 >;
 
+/** Which user picture: the profile picture or the cover. */
+export type UserImageKind = 'profile' | 'cover';
+
 /** Input for UserService.create. */
 export interface CreateUserInput {
   email: string;
