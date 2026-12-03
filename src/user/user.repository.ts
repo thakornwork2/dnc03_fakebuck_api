@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../persistence/generated/prisma/client.js';
+import { isUniqueViolation } from '../persistence/prisma-errors.js';
 import { PrismaService } from '../persistence/prisma.service.js';
 import { EmailAlreadyExistsError } from './errors/email-already-exists.error.js';
 import { UserNotFoundError } from './errors/user-not-found.error.js';
@@ -116,23 +117,6 @@ export class UserRepository {
 
 /** Unique index on users.email (Prisma's default name: <table>_<column>_key). */
 const USERS_EMAIL_UNIQUE = 'users_email_key';
-
-/**
- * Prisma P2002 = unique constraint violation. With a driver adapter (adapter-pg)
- * the index name is in meta.driverAdapterError.cause.constraint.index.
- */
-function isUniqueViolation(error: unknown, index: string): boolean {
-  if (
-    !(error instanceof Prisma.PrismaClientKnownRequestError) ||
-    error.code !== 'P2002'
-  ) {
-    return false;
-  }
-  const meta = error.meta as
-    | { driverAdapterError?: { cause?: { constraint?: { index?: string } } } }
-    | undefined;
-  return meta?.driverAdapterError?.cause?.constraint?.index === index;
-}
 
 /** Prisma P2025 = the record to update or delete was not found. */
 function isRecordNotFound(error: unknown): boolean {
